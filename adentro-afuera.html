@@ -1,0 +1,335 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Adentro, afuera, arriba, abajo</title>
+  <link href="https://fonts.googleapis.com/css2?family=Fredoka+One&family=Nunito:wght@700;800&display=swap" rel="stylesheet" />
+  <style>
+    *, *::before, *::after { margin: 0; padding: 0; box-sizing: border-box; }
+
+    body {
+      font-family: 'Nunito', sans-serif;
+      overflow: hidden;
+      width: 100vw;
+      height: 100vh;
+      background: #fff;
+      cursor: pointer;
+      user-select: none;
+    }
+
+    /* ── Slides ── */
+    .slide {
+      position: absolute;
+      inset: 0;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 5vw;
+      text-align: center;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.55s ease;
+    }
+    .slide.active {
+      opacity: 1;
+      pointer-events: all;
+    }
+
+    /* ── Per-slide gradients ── */
+    #s0 { background: linear-gradient(145deg, #c9f0ff 0%, #e8d5ff 50%, #ffd6ec 100%); }
+    #s1 { background: linear-gradient(145deg, #fff3cc 0%, #ffe0b2 60%, #ffd6d6 100%); }
+    #s2 { background: linear-gradient(145deg, #d6eeff 0%, #b8dfff 60%, #d5f5ff 100%); }
+    #s3 { background: linear-gradient(145deg, #d6ffd6 0%, #b8ffcc 60%, #e0ffe8 100%); }
+    #s4 { background: linear-gradient(145deg, #fff9b0 0%, #ffe680 60%, #ffc7a0 100%); }
+
+    /* ── Floating deco ── */
+    .deco-layer {
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+      overflow: hidden;
+    }
+    .deco {
+      position: absolute;
+      font-size: clamp(1.6rem, 3vw, 2.6rem);
+      opacity: 0.55;
+      animation: floatBob linear infinite;
+    }
+    @keyframes floatBob {
+      0%   { transform: translateY(0)    rotate(0deg);  }
+      25%  { transform: translateY(-12px) rotate(6deg);  }
+      50%  { transform: translateY(-20px) rotate(0deg);  }
+      75%  { transform: translateY(-12px) rotate(-6deg); }
+      100% { transform: translateY(0)    rotate(0deg);  }
+    }
+
+    /* ── Title card ── */
+    .hymn-label {
+      font-family: 'Nunito', sans-serif;
+      font-size: clamp(0.85rem, 1.8vw, 1.2rem);
+      font-weight: 800;
+      letter-spacing: 3px;
+      text-transform: uppercase;
+      color: #9b6cc7;
+      margin-bottom: 14px;
+    }
+    .title-icon {
+      font-size: clamp(3.5rem, 7vw, 6rem);
+      margin-bottom: 18px;
+      animation: gentlePulse 3s ease-in-out infinite;
+    }
+    @keyframes gentlePulse {
+      0%, 100% { transform: scale(1); }
+      50%       { transform: scale(1.08); }
+    }
+    .main-title {
+      font-family: 'Fredoka One', cursive;
+      font-size: clamp(2.4rem, 6.5vw, 5.2rem);
+      color: #6633aa;
+      text-shadow: 3px 3px 0 rgba(255,255,255,0.7);
+      line-height: 1.2;
+    }
+
+    /* ── Lyric card ── */
+    .lyric-card {
+      background: rgba(255,255,255,0.45);
+      border-radius: 28px;
+      padding: clamp(20px, 4vw, 48px) clamp(28px, 6vw, 72px);
+      box-shadow: 0 8px 40px rgba(0,0,0,0.10);
+      backdrop-filter: blur(6px);
+      max-width: 860px;
+      width: 100%;
+    }
+    .lyric-text {
+      font-family: 'Fredoka One', cursive;
+      font-size: clamp(2rem, 5.5vw, 4.4rem);
+      line-height: 1.35;
+    }
+
+    /* per-slide text colors */
+    #s1 .lyric-text { color: #7a3800; }
+    #s2 .lyric-text { color: #0a3d7a; }
+    #s3 .lyric-text { color: #1a5c1a; }
+    #s4 .lyric-text { color: #7a3800; font-size: clamp(2.8rem, 7.5vw, 6rem); }
+
+    .repeat-badge {
+      display: inline-block;
+      background: #ff6baa;
+      color: #fff;
+      font-size: clamp(0.75rem, 1.5vw, 1rem);
+      font-weight: 800;
+      letter-spacing: 1px;
+      padding: 6px 18px;
+      border-radius: 30px;
+      margin-bottom: 16px;
+      box-shadow: 0 4px 12px rgba(255,107,170,0.45);
+    }
+
+    /* ── Navigation dots ── */
+    .dots {
+      position: fixed;
+      bottom: 28px;
+      left: 50%;
+      transform: translateX(-50%);
+      display: flex;
+      gap: 12px;
+      z-index: 200;
+    }
+    .dot {
+      width: 13px; height: 13px;
+      border-radius: 50%;
+      background: rgba(255,255,255,0.5);
+      border: 2px solid rgba(255,255,255,0.8);
+      cursor: pointer;
+      transition: transform 0.25s, background 0.25s;
+    }
+    .dot.on { background: #fff; transform: scale(1.4); }
+
+    /* ── Arrow buttons ── */
+    .arrows {
+      position: fixed;
+      bottom: 20px;
+      width: 100%;
+      display: flex;
+      justify-content: space-between;
+      padding: 0 26px;
+      z-index: 200;
+      pointer-events: none;
+    }
+    .arr-btn {
+      pointer-events: all;
+      width: 48px; height: 48px;
+      border-radius: 50%;
+      border: none;
+      background: rgba(255,255,255,0.42);
+      backdrop-filter: blur(6px);
+      font-size: 1.3rem;
+      cursor: pointer;
+      box-shadow: 0 4px 14px rgba(0,0,0,0.12);
+      transition: background 0.2s, transform 0.2s;
+    }
+    .arr-btn:hover { background: rgba(255,255,255,0.75); transform: scale(1.1); }
+
+    /* ── Counter ── */
+    .counter {
+      position: fixed;
+      top: 18px; right: 22px;
+      background: rgba(255,255,255,0.42);
+      backdrop-filter: blur(6px);
+      padding: 7px 16px;
+      border-radius: 20px;
+      font-weight: 800;
+      font-size: 0.9rem;
+      color: #6633aa;
+      z-index: 200;
+    }
+
+    /* ── Hint ── */
+    .hint {
+      position: fixed;
+      bottom: 76px;
+      left: 50%;
+      transform: translateX(-50%);
+      font-size: 0.78rem;
+      color: rgba(80,40,100,0.5);
+      font-weight: 700;
+      letter-spacing: 1px;
+      z-index: 200;
+    }
+  </style>
+</head>
+<body>
+
+  <!-- ═══════════════ SLIDE 0 — Título ═══════════════ -->
+  <div class="slide active" id="s0">
+    <div class="deco-layer">
+      <span class="deco" style="top:8%;  left:7%;  animation-duration:4.2s; animation-delay:0s">✝️</span>
+      <span class="deco" style="top:12%; right:9%; animation-duration:3.8s; animation-delay:.5s">⭐</span>
+      <span class="deco" style="top:48%; left:3%;  animation-duration:5s;   animation-delay:.8s">🕊️</span>
+      <span class="deco" style="top:45%; right:4%; animation-duration:4.5s; animation-delay:1s">🌟</span>
+      <span class="deco" style="bottom:14%; left:10%; animation-duration:4s; animation-delay:.3s">💜</span>
+      <span class="deco" style="bottom:12%; right:8%; animation-duration:3.6s; animation-delay:1.2s">✨</span>
+    </div>
+    <div class="title-icon">✝️</div>
+    <p class="hymn-label">Himno para niños</p>
+    <h1 class="main-title">Adentro, afuera,<br>arriba, abajo</h1>
+  </div>
+
+  <!-- ═══════════════ SLIDE 1 ═══════════════ -->
+  <div class="slide" id="s1">
+    <div class="deco-layer">
+      <span class="deco" style="top:9%;  left:6%;  animation-duration:4s;   animation-delay:.2s">🎵</span>
+      <span class="deco" style="top:13%; right:8%; animation-duration:3.5s; animation-delay:.7s">🎶</span>
+      <span class="deco" style="bottom:13%; left:9%;  animation-duration:4.8s; animation-delay:.4s">✨</span>
+      <span class="deco" style="bottom:16%; right:7%; animation-duration:4.2s; animation-delay:1.1s">⭐</span>
+    </div>
+    <div class="repeat-badge">🔁 Se repite dos veces</div>
+    <div class="lyric-card">
+      <p class="lyric-text">
+        Adentro, afuera,<br>arriba, abajo<br>¡qué feliz estoy!
+      </p>
+    </div>
+  </div>
+
+  <!-- ═══════════════ SLIDE 2 ═══════════════ -->
+  <div class="slide" id="s2">
+    <div class="deco-layer">
+      <span class="deco" style="top:8%;  left:6%;  animation-duration:4.4s; animation-delay:.3s">🕊️</span>
+      <span class="deco" style="top:14%; right:9%; animation-duration:3.9s; animation-delay:.9s">💙</span>
+      <span class="deco" style="bottom:11%; left:8%;  animation-duration:5.2s; animation-delay:.6s">✝️</span>
+      <span class="deco" style="bottom:18%; right:6%; animation-duration:4.1s; animation-delay:1.3s">⭐</span>
+    </div>
+    <div class="lyric-card">
+      <p class="lyric-text">
+        Pues Cristo me salvó<br>y mi corazón limpió
+      </p>
+    </div>
+  </div>
+
+  <!-- ═══════════════ SLIDE 3 ═══════════════ -->
+  <div class="slide" id="s3">
+    <div class="deco-layer">
+      <span class="deco" style="top:9%;  left:7%;  animation-duration:4.6s; animation-delay:.4s">🌿</span>
+      <span class="deco" style="top:12%; right:10%;animation-duration:3.7s; animation-delay:1s">💚</span>
+      <span class="deco" style="bottom:13%; left:9%;  animation-duration:4.3s; animation-delay:.7s">🌟</span>
+      <span class="deco" style="bottom:17%; right:5%; animation-duration:5s;   animation-delay:1.4s">✨</span>
+    </div>
+    <div class="lyric-card">
+      <p class="lyric-text">
+        Adentro, afuera,<br>arriba, abajo
+      </p>
+    </div>
+  </div>
+
+  <!-- ═══════════════ SLIDE 4 ═══════════════ -->
+  <div class="slide" id="s4">
+    <div class="deco-layer">
+      <span class="deco" style="top:8%;  left:6%;  animation-duration:4s;   animation-delay:.1s">🎉</span>
+      <span class="deco" style="top:14%; right:8%; animation-duration:3.6s; animation-delay:.6s">⭐</span>
+      <span class="deco" style="top:46%; left:3%;  animation-duration:5s;   animation-delay:.9s">💛</span>
+      <span class="deco" style="top:42%; right:3%; animation-duration:4.4s; animation-delay:1.2s">🎊</span>
+      <span class="deco" style="bottom:11%; left:10%; animation-duration:4.8s; animation-delay:1s">🌟</span>
+      <span class="deco" style="bottom:16%; right:6%; animation-duration:3.8s; animation-delay:1.5s">✝️</span>
+    </div>
+    <div class="lyric-card">
+      <p class="lyric-text">¡qué feliz estoy!</p>
+    </div>
+  </div>
+
+  <!-- ── Navigation UI ── -->
+  <div class="dots" id="dots"></div>
+
+  <div class="arrows">
+    <button class="arr-btn" id="prevBtn" onclick="move(-1)">◀</button>
+    <button class="arr-btn" id="nextBtn" onclick="move(1)">▶</button>
+  </div>
+
+  <div class="counter" id="counter"></div>
+  <p class="hint">← → o clic para avanzar</p>
+
+  <script>
+    const TOTAL = 5;
+    let cur = 0;
+
+    const slides = Array.from({ length: TOTAL }, (_, i) => document.getElementById('s' + i));
+    const dotsEl = document.getElementById('dots');
+    const counter = document.getElementById('counter');
+
+    // Build dots
+    slides.forEach((_, i) => {
+      const d = document.createElement('div');
+      d.className = 'dot' + (i === 0 ? ' on' : '');
+      d.addEventListener('click', e => { e.stopPropagation(); go(i); });
+      dotsEl.appendChild(d);
+    });
+
+    function go(n) {
+      if (n < 0 || n >= TOTAL) return;
+      slides[cur].classList.remove('active');
+      dotsEl.children[cur].classList.remove('on');
+      cur = n;
+      slides[cur].classList.add('active');
+      dotsEl.children[cur].classList.add('on');
+      counter.textContent = (cur + 1) + ' / ' + TOTAL;
+      document.getElementById('prevBtn').style.visibility = cur === 0 ? 'hidden' : 'visible';
+      document.getElementById('nextBtn').style.visibility = cur === TOTAL - 1 ? 'hidden' : 'visible';
+    }
+
+    function move(dir) { go(cur + dir); }
+
+    // Keyboard
+    document.addEventListener('keydown', e => {
+      if (['ArrowRight', 'ArrowDown', ' '].includes(e.key)) { e.preventDefault(); move(1); }
+      if (['ArrowLeft', 'ArrowUp'].includes(e.key)) { e.preventDefault(); move(-1); }
+    });
+
+    // Click anywhere on slide to advance
+    document.body.addEventListener('click', () => move(1));
+
+    // Init
+    go(0);
+  </script>
+</body>
+</html>
